@@ -68,6 +68,17 @@
 </header>
 
 <div class="wrap">
+  <section id="tiktokCallback" style="display:none;background:#eaf7ee;border:1px solid #8fd0a0;border-radius:14px;padding:26px;margin-bottom:32px">
+    <h2 style="margin:0 0 10px;color:#14632e">TikTok authorization received ✓</h2>
+    <p style="line-height:1.6;margin:0 0 10px">TikTok has returned an authorization code to Virage Studio. The Studio backend now exchanges this code to complete the connection — no password was shared with us, and the code can be used only once.</p>
+    <p style="margin:0 0 14px">Authorization code: <code id="tiktokCode" style="background:#fff;border:1px solid #8fd0a0;border-radius:6px;padding:3px 8px;font-size:14px;word-break:break-all"></code></p>
+    <a class="btn" href="demo.html">Continue to the Studio demo</a>
+  </section>
+  <section id="tiktokError" style="display:none;background:#fdeeee;border:1px solid #e5a3a3;border-radius:14px;padding:26px;margin-bottom:32px">
+    <h2 style="margin:0 0 10px;color:#8c1d1d">TikTok authorization was not completed</h2>
+    <p style="line-height:1.6;margin:0">The authorization was cancelled or refused. You can restart it any time from the <a href="demo.html">Studio demo page</a>.</p>
+  </section>
+
   <section class="hero">
     <h1>One platform. Original games. A publishing studio for creators.</h1>
     <p>Virage Média is the public platform of Virage Digital QC, a digital content company based in Québec, Canada. It brings together Virage Jeux — our catalogue of original online games — and Virage Studio, a publishing service that helps video creators post their own content to TikTok, simply and on their own terms.</p>
@@ -111,5 +122,23 @@
     </span>
   </div>
 </footer>
+<script>
+// Virage Studio — TikTok Login Kit callback.
+// TikTok redirects here (the registered redirect URI) with ?code=... after a
+// creator authorizes the Studio. We display the code and keep it for the
+// demo page; the Studio backend performs the actual token exchange.
+(function(){
+  var params=new URLSearchParams(window.location.search);
+  var code=params.get('code');
+  var error=params.get('error');
+  if(code){
+    document.getElementById('tiktokCode').textContent=code;
+    document.getElementById('tiktokCallback').style.display='block';
+    try{sessionStorage.setItem('virage_tiktok_code',code);}catch(e){}
+  }else if(error){
+    document.getElementById('tiktokError').style.display='block';
+  }
+})();
+</script>
 </body>
 </html>
