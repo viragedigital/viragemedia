@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Virage Studio — Demo | Virage Média</title>
-<meta name="description" content="Demonstration of the Virage Studio publishing flow: connect a TikTok account, confirm the account, compose and publish a video, and follow its status.">
+<title>Virage Studio — Live Demo | Virage Média</title>
+<meta name="description" content="Live demonstration of the Virage Studio publishing flow: connect your TikTok account through TikTok's official authorization, receive your authorization code, and publish your own videos — directly or as a draft in your TikTok inbox.">
 <style>
   :root{
     --blue:#0b2a5b; --blue2:#123a7a; --accent:#4da3ff; --accent-dark:#1f6fd6;
@@ -32,33 +32,40 @@
   .step-pill strong{display:block;color:var(--blue);font-size:15px;margin-bottom:2px}
   .step-pill.active{background:var(--blue);color:#dbe7ff;border-color:var(--blue)}
   .step-pill.active strong{color:#fff}
+  .step-pill.done{background:#eaf7ee;border-color:#8fd0a0;color:#14632e}
+  .step-pill.done strong{color:#14632e}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;margin-bottom:20px}
   .panel h2{font-size:20px;color:var(--blue);margin:0 0 16px}
-  .btn-tiktok{display:inline-block;background:#000;color:#fff;border:none;cursor:pointer;padding:13px 26px;border-radius:9px;font-weight:bold;font-size:16px}
+  .btn-tiktok{display:inline-block;background:#000;color:#fff;border:none;cursor:pointer;padding:13px 26px;border-radius:9px;font-weight:bold;font-size:16px;text-decoration:none}
   .btn-tiktok:hover{background:#222}
   .btn{display:inline-block;background:var(--accent-dark);color:#fff;border:none;cursor:pointer;text-decoration:none;padding:12px 22px;border-radius:9px;font-weight:bold;font-size:15px}
   .btn:hover{background:var(--blue)}
   .btn.ghost{background:#fff;color:var(--accent-dark);border:2px solid var(--accent-dark)}
   .btn.ghost:hover{background:#eaf2ff;color:var(--blue)}
-  .btn:disabled{background:#b9cbe8;cursor:not-allowed}
-  .account{display:flex;align-items:center;gap:16px}
-  .avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--blue2),var(--accent));color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold}
-  .account .nick{font-size:18px;font-weight:bold}
-  .account .user{color:var(--muted);font-size:14px}
-  .placeholder{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted)}
+  .btn:disabled,.btn.ghost:disabled{background:#e6edf8;color:#8fa5c4;border-color:#c4d3ec;cursor:not-allowed}
+  .banner{border-radius:12px;padding:20px 22px;line-height:1.6}
+  .banner-ok{background:#eaf7ee;border:1px solid #8fd0a0}
+  .banner-ok strong{color:#14632e}
+  .banner-err{background:#fdeeee;border:1px solid #e5a3a3}
+  .banner-err strong{color:#8c1d1d}
+  .banner-wait{background:#f8fbff;border:1px solid var(--line);color:var(--muted)}
+  .codebox{display:block;background:#fff;border:1px solid #8fd0a0;border-radius:8px;padding:10px 12px;font-family:Menlo,Consolas,monospace;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:12px 0}
+  .code-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .placeholder{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);line-height:1.6}
   label.flabel{display:block;font-weight:bold;font-size:14px;margin:18px 0 6px;color:var(--blue)}
   label.flabel:first-of-type{margin-top:0}
-  textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  textarea,select,input[type="file"]{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
   textarea{resize:vertical}
-  .dropzone{border:2px dashed var(--accent);border-radius:12px;padding:26px;text-align:center;color:var(--muted);background:#f8fbff}
-  .dropzone strong{color:var(--blue);display:block;font-size:16px;margin-bottom:4px}
-  .checks label{display:block;line-height:1.9;font-size:15px}
+  textarea:disabled,select:disabled,input:disabled{background:#f0f4fa;color:#8fa5c4}
+  .checks label{display:block;line-height:1.9;font-size:15px;color:var(--muted)}
   .declaration{background:#fff8e6;border:1px solid #ecd27a;border-radius:9px;padding:12px 16px;font-size:14px;line-height:1.55;margin:18px 0}
   .status-zone{border:1px solid var(--line);border-radius:12px;padding:20px;background:#f8fbff;min-height:64px}
   .status-line{font-size:15px;line-height:1.7}
   .status-line .ok{color:#1a7f37;font-weight:bold}
   .status-line .wait{color:var(--muted)}
   .note{font-size:13px;color:var(--muted);line-height:1.6;margin-top:8px}
+  .scope-list{line-height:1.8;padding-left:20px;color:var(--ink);font-size:15px}
+  .scope-list code{background:#f4f7fc;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:14px}
   footer.site{background:var(--blue);color:#9db9e8;margin-top:24px}
   footer.site .bar{justify-content:space-between}
   footer.site a{color:#dbe7ff;text-decoration:none}
@@ -88,48 +95,63 @@
 </header>
 
 <div class="wrap">
-  <h1>Virage Studio — demonstration</h1>
-  <p class="lead">This page walks through the complete Virage Studio publishing flow, exactly as a creator experiences it: connect a TikTok account, confirm the account, compose and publish a video, then follow its status. In the live Studio, the connection runs through TikTok's official authorization page; here, the steps are shown with a demonstration account.</p>
+  <h1>Virage Studio — live demo</h1>
+  <p class="lead">Virage Studio is a publishing service for TikTok creators: connect your own TikTok account, confirm the account, compose your video, and publish it — directly to your profile, or as a draft in your TikTok inbox. This page runs the real connection flow, through TikTok's official authorization page. Your TikTok password never passes through Virage Studio, and the Studio publishes only your own content, to your own account. See our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.</p>
 
   <div class="steps">
     <div class="step-pill active" id="pill1"><strong>Step 1</strong>Connect TikTok</div>
-    <div class="step-pill" id="pill2"><strong>Step 2</strong>Your account</div>
-    <div class="step-pill" id="pill3"><strong>Step 3</strong>Compose &amp; publish</div>
+    <div class="step-pill" id="pill2"><strong>Step 2</strong>Authorization code</div>
+    <div class="step-pill" id="pill3"><strong>Step 3</strong>Exchange &amp; publish</div>
     <div class="step-pill" id="pill4"><strong>Step 4</strong>Status</div>
   </div>
 
-  <!-- STEP 1 + 2 -->
+  <!-- STEP 1 -->
   <section class="panel">
     <h2>1 · Connect your TikTok account</h2>
-    <button class="btn-tiktok" id="connectBtn" type="button">Connect with TikTok</button>
-    <p class="note">You will be redirected to TikTok to authorize Virage Studio. Virage Studio never sees your TikTok password.</p>
+    <p style="line-height:1.65">Click the button below: you will be taken to TikTok's official authorization page, where TikTok itself shows you exactly what Virage Studio is asking for and lets you approve or refuse. The Studio requests only three permissions, and uses them only to publish your own content to your own account:</p>
+    <ul class="scope-list">
+      <li><code>user.info.basic</code> — read your basic profile, to confirm the right account before publishing.</li>
+      <li><code>video.upload</code> — upload your video to your TikTok inbox as a draft.</li>
+      <li><code>video.publish</code> — publish your video directly to your TikTok profile, with the caption and settings you chose.</li>
+    </ul>
+    <p><a class="btn-tiktok" id="connectBtn" href="https://www.tiktok.com/v2/auth/authorize/?client_key=sbawjvmkj0oitc8735&amp;scope=user.info.basic%2Cvideo.upload%2Cvideo.publish&amp;response_type=code&amp;redirect_uri=https%3A%2F%2Fviragemedia.ca%2F&amp;state=virage_demo">Connect with TikTok</a></p>
+    <p class="note">After you authorize, TikTok returns you to viragemedia.ca with a one-time authorization code — it will show up in step 2 below. You can revoke this access at any time in your TikTok settings (Settings and privacy → Security and permissions → Apps and services).</p>
+  </section>
 
-    <h2 style="margin-top:30px">2 · Your account</h2>
-    <div class="placeholder" id="accountEmpty">No account connected yet. Connect your TikTok account above — the Studio will display the account you are publishing to.</div>
-    <div class="account" id="accountBox" style="display:none">
-      <div class="avatar">C</div>
-      <div>
-        <div class="nick">Creator Demo</div>
-        <div class="user">@creator.demo — connected via TikTok Login Kit</div>
+  <!-- STEP 2 -->
+  <section class="panel">
+    <h2>2 · Authorization code</h2>
+    <div class="banner banner-wait" id="codeEmpty">
+      No authorization code yet. Connect your TikTok account in step 1 — when TikTok returns you here, your code will appear in this section.
+    </div>
+    <div class="banner banner-ok" id="codeBox" style="display:none">
+      <strong>✓ Authorization code received.</strong> TikTok has confirmed your authorization and returned a one-time code:
+      <code class="codebox" id="codeValue"></code>
+      <div class="code-actions">
+        <button class="btn" id="copyBtn" type="button">Copy the full code</button>
+        <span class="note" style="margin:0">Status: <strong>ready for exchange</strong> — the code is used once, by the Studio's backend server, and never shared.</span>
       </div>
+    </div>
+    <div class="banner banner-err" id="errorBox" style="display:none">
+      <strong>✗ The authorization was not completed.</strong>
+      <span id="errorText">TikTok reported that the authorization was cancelled or refused. Nothing was connected. You can restart the connection in step 1 whenever you are ready.</span>
     </div>
   </section>
 
   <!-- STEP 3 -->
   <section class="panel">
-    <h2>3 · Compose &amp; publish</h2>
+    <h2>3 · Exchange &amp; publish</h2>
+    <p style="line-height:1.65">Once your account is connected, this is where you compose your post: choose your video, write your caption, pick who can view it — the privacy level is always chosen by you, for every post; the Studio never preselects it — and set the interactions you allow.</p>
+    <div class="declaration"><strong>Where this step stands today:</strong> the Studio's token-exchange server — the component that swaps the authorization code for a connection, securely and server-side — is being deployed in the next step of this demo's rollout. Until it is live, this page stops at the authorization code: the publishing controls below are disabled, and nothing can be published from here yet. When the server is online, this same page completes the flow: exchange, account confirmation, then publish directly or send to your TikTok inbox as a draft.</div>
 
-    <label class="flabel">Video</label>
-    <div class="dropzone">
-      <strong>my-new-video.mp4</strong>
-      MP4 · 1080 × 1920 · 0:42 · 18.4 MB — ready to upload
-    </div>
+    <label class="flabel" for="videoFile">Video</label>
+    <input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime" disabled>
 
     <label class="flabel" for="caption">Caption</label>
-    <textarea id="caption" rows="3">A brand-new video, published with Virage Studio 🎬 #creator #studio</textarea>
+    <textarea id="caption" rows="3" disabled placeholder="Your caption — enabled once your account is connected"></textarea>
 
     <label class="flabel" for="privacy">Who can view this video</label>
-    <select id="privacy">
+    <select id="privacy" disabled>
       <option value="" disabled selected>Select who can view this video</option>
       <option value="PUBLIC_TO_EVERYONE">Everyone</option>
       <option value="MUTUAL_FOLLOW_FRIENDS">Friends</option>
@@ -139,24 +161,24 @@
 
     <label class="flabel">Interactions</label>
     <div class="checks">
-      <label><input type="checkbox" id="allowComment" checked> Allow comments</label>
-      <label><input type="checkbox" id="allowDuet" checked> Allow duets</label>
-      <label><input type="checkbox" id="allowStitch" checked> Allow stitches</label>
+      <label><input type="checkbox" id="allowComment" disabled> Allow comments</label>
+      <label><input type="checkbox" id="allowDuet" disabled> Allow duets</label>
+      <label><input type="checkbox" id="allowStitch" disabled> Allow stitches</label>
     </div>
 
     <div class="declaration">By posting, you agree to TikTok's <strong>Music Usage Confirmation</strong>.</div>
 
-    <button class="btn" id="publishBtn" type="button">Publish to TikTok</button>
-    <button class="btn ghost" id="draftBtn" type="button">Send to TikTok inbox (draft)</button>
+    <button class="btn" id="publishBtn" type="button" disabled>Publish to TikTok — available once the exchange server is live</button>
+    <button class="btn ghost" id="draftBtn" type="button" disabled>Send to TikTok inbox (draft) — available once the exchange server is live</button>
   </section>
 
   <!-- STEP 4 -->
   <section class="panel">
     <h2>4 · Status</h2>
     <div class="status-zone" id="statusZone">
-      <div class="status-line"><span class="wait">Waiting — your post's status will appear here, from upload to published.</span></div>
+      <div class="status-line"><span class="wait">Waiting — connect your TikTok account in step 1. Once the exchange server is live, your post's status will appear here, from upload to published.</span></div>
     </div>
-    <p class="note">Demonstration interface: this page illustrates the Virage Studio flow for presentation purposes and does not connect to a live account. The production Studio performs these same steps through TikTok's official Login Kit and Content Posting API.</p>
+    <p class="note">Virage Studio connects to TikTok exclusively through TikTok's official Login Kit and Content Posting API. Questions? Write to us at <a href="mailto:viragedigitalqc@outlook.com">viragedigitalqc@outlook.com</a>. See our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.</p>
   </section>
 </div>
 
@@ -173,41 +195,71 @@
 </footer>
 
 <script>
-// Local demonstration only — no network calls, no real account data.
+// Virage Studio demo — real TikTok Login Kit flow.
+// TikTok redirects to https://viragemedia.ca/ (the registered redirect URI)
+// with ?code=...; the home page keeps the code in sessionStorage under
+// 'virage_tiktok_code'. This page reads it back, and also accepts a code
+// or an error arriving on its own URL. No simulated data, no fake account.
 (function(){
   var pills=[document.getElementById('pill1'),document.getElementById('pill2'),document.getElementById('pill3'),document.getElementById('pill4')];
-  function activate(n){pills.forEach(function(p,i){p.classList.toggle('active',i===n-1);});}
+  function setPill(n,cls){
+    pills.forEach(function(p,i){
+      p.classList.remove('active');p.classList.remove('done');
+      if(i===n-1)p.classList.add(cls);
+    });
+  }
+  function markDone(n){
+    pills.forEach(function(p,i){ if(i<n-1){p.classList.remove('active');p.classList.add('done');} });
+  }
   var zone=document.getElementById('statusZone');
   function setStatus(html){zone.innerHTML=html;}
-  document.getElementById('connectBtn').addEventListener('click',function(){
-    document.getElementById('accountEmpty').style.display='none';
-    document.getElementById('accountBox').style.display='flex';
-    this.textContent='TikTok account connected ✓';
-    this.disabled=true;
-    activate(3);
-  });
-  function runFlow(kind){
-    var privacy=document.getElementById('privacy').value;
-    if(!privacy){
-      setStatus('<div class="status-line">⚠️ Please choose who can view this video first — the Studio never picks it for you.</div>');
-      activate(3);
-      return;
-    }
-    activate(4);
-    setStatus('<div class="status-line">⏳ Uploading your video to TikTok…</div>');
-    setTimeout(function(){
-      setStatus('<div class="status-line">⏳ Upload complete — TikTok is processing your video…</div>');
-    },1400);
-    setTimeout(function(){
-      if(kind==='draft'){
-        setStatus('<div class="status-line"><span class="ok">✓ Sent to your TikTok inbox.</span> Open TikTok to finish and publish your draft.</div>');
-      }else{
-        setStatus('<div class="status-line"><span class="ok">✓ Published.</span> Your video is now on your TikTok profile.</div>');
-      }
-    },3000);
+
+  var params=new URLSearchParams(window.location.search);
+  var code=params.get('code');
+  var error=params.get('error');
+  var errorDesc=params.get('error_description');
+
+  if(code){
+    try{sessionStorage.setItem('virage_tiktok_code',code);}catch(e){}
+  }else{
+    try{code=sessionStorage.getItem('virage_tiktok_code');}catch(e){}
   }
-  document.getElementById('publishBtn').addEventListener('click',function(){runFlow('publish');});
-  document.getElementById('draftBtn').addEventListener('click',function(){runFlow('draft');});
+
+  if(error){
+    document.getElementById('codeEmpty').style.display='none';
+    var box=document.getElementById('errorBox');
+    if(errorDesc){
+      document.getElementById('errorText').textContent='TikTok reported: '+errorDesc+'. Nothing was connected. You can restart the connection in step 1 whenever you are ready.';
+    }
+    box.style.display='block';
+    setPill(1,'active');
+    setStatus('<div class="status-line">The authorization was not completed — nothing was connected, nothing was published.</div>');
+    return;
+  }
+
+  if(code){
+    document.getElementById('codeEmpty').style.display='none';
+    var codeBox=document.getElementById('codeBox');
+    var codeValue=document.getElementById('codeValue');
+    codeValue.textContent=code;
+    codeValue.setAttribute('title',code);
+    codeBox.style.display='block';
+    markDone(2);
+    setPill(3,'active');
+    setStatus('<div class="status-line"><span class="ok">✓ Authorization code received — ready for exchange.</span> Publishing status will appear here once the Studio\'s exchange server is live.</div>');
+    var copyBtn=document.getElementById('copyBtn');
+    copyBtn.addEventListener('click',function(){
+      function done(){copyBtn.textContent='Copied ✓';setTimeout(function(){copyBtn.textContent='Copy the full code';},2000);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(code).then(done,done);
+      }else{
+        var ta=document.createElement('textarea');
+        ta.value=code;document.body.appendChild(ta);ta.select();
+        try{document.execCommand('copy');}catch(e){}
+        document.body.removeChild(ta);done();
+      }
+    });
+  }
 })();
 </script>
 </body>
