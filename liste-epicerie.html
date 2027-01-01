@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ma Liste d'Épicerie</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; background: #f4f7f4; color: #1c2b1c; padding-bottom: 40px; }
+  header { background: #0B2A4A; color: #fff; padding: 18px 16px 14px; position: sticky; top: 0; z-index: 10; }
+  header h1 { font-size: 22px; font-weight: 800; }
+  header p { font-size: 14px; color: #BFD9F2; margin-top: 2px; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px 12px 0; }
+  .addbar { display: flex; gap: 8px; margin-bottom: 16px; }
+  .addbar input { flex: 1; font-size: 17px; padding: 14px; border: 2px solid #cfe0cf; border-radius: 12px; background: #fff; min-width: 0; }
+  .addbar button { font-size: 17px; font-weight: 700; padding: 14px 18px; border: none; border-radius: 12px; background: #2e9e5b; color: #fff; cursor: pointer; }
+  h2 { font-size: 16px; text-transform: uppercase; letter-spacing: .5px; color: #40613f; margin: 18px 4px 8px; }
+  .row { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; min-height: 58px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .check { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; border: 2.5px solid #2e9e5b; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; }
+  .row.done .check { background: #2e9e5b; }
+  .row.done .name { text-decoration: line-through; color: #8aa08a; }
+  .name { flex: 1; font-size: 18px; font-weight: 600; word-break: break-word; }
+  .qty { display: flex; align-items: center; gap: 6px; }
+  .qty button { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #cfe0cf; background: #f4f7f4; font-size: 18px; font-weight: 700; color: #2e9e5b; cursor: pointer; line-height: 1; }
+  .qty span { font-size: 16px; font-weight: 700; min-width: 18px; text-align: center; }
+  .del { border: none; background: none; font-size: 20px; color: #c0392b; cursor: pointer; padding: 4px 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; background: #e8f5ec; border: 2px solid #bfe3cc; color: #14532d; font-size: 16px; font-weight: 600; padding: 9px 8px 9px 14px; border-radius: 999px; }
+  .chip .plus { background: #2e9e5b; color: #fff; border: none; width: 26px; height: 26px; border-radius: 50%; font-size: 17px; font-weight: 800; cursor: pointer; line-height: 1; }
+  .chip .x { background: none; border: none; color: #9db8a2; font-size: 15px; cursor: pointer; padding: 2px; }
+  .small-add { display: flex; gap: 8px; margin-top: 10px; }
+  .small-add input { flex: 1; font-size: 16px; padding: 11px; border: 2px dashed #cfe0cf; border-radius: 12px; background: #fff; min-width: 0; }
+  .small-add button { font-size: 15px; font-weight: 700; padding: 11px 14px; border: none; border-radius: 12px; background: #40613f; color: #fff; cursor: pointer; }
+  .actions { display: flex; gap: 8px; margin-top: 18px; }
+  .actions button { flex: 1; font-size: 15px; font-weight: 700; padding: 13px; border-radius: 12px; border: 2px solid #cfe0cf; background: #fff; color: #40613f; cursor: pointer; }
+  .empty { text-align: center; color: #8aa08a; font-size: 16px; padding: 18px 0 6px; }
+  footer { max-width: 560px; margin: 26px auto 0; padding: 0 16px; text-align: center; color: #7b8a7b; font-size: 13px; line-height: 1.6; }
+  footer b { color: #0B2A4A; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛒 Ma Liste d'Épicerie</h1>
+  <p id="counter">0 article</p>
+</header>
+<div class="wrap">
+  <div class="addbar">
+    <input id="newItem" type="text" placeholder="Ajouter un aliment…" autocomplete="off">
+    <button id="addBtn">+ Ajouter</button>
+  </div>
+
+  <h2>📌 Mes permanents — toujours sur la liste</h2>
+  <div class="chips" id="chips"></div>
+  <div class="small-add">
+    <input id="newPerm" type="text" placeholder="Nouvel aliment permanent…" autocomplete="off">
+    <button id="addPermBtn">Ajouter</button>
+  </div>
+
+  <h2>🧺 Ma liste d'aujourd'hui</h2>
+  <div id="list"></div>
+  <p class="empty" id="emptyMsg">Ta liste est vide. Touche un permanent ou ajoute un aliment !</p>
+
+  <div class="actions">
+    <button id="clearDone">🧹 Effacer les articles cochés</button>
+  </div>
+
+  <footer>
+    <p>📱 <b>Astuce :</b> dans le menu de ton navigateur (⋮), choisis « Ajouter à l'écran d'accueil » — ta liste devient une app, disponible même sans internet à l'épicerie.</p>
+    <p style="margin-top:8px">© 2027 Virage Digital QC — Tous droits réservés</p>
+  </footer>
+</div>
+
+<script>
+var KEY = 'maListeEpicerieV1';
+var defauts = ['Lait', 'Œufs', 'Pain', 'Beurre', 'Fromage', 'Café', 'Poulet', 'Steak haché', 'Poivrons', 'Oignons', 'Bananes'];
+var state;
+try { state = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { state = null; }
+if (!state || !state.permanents) state = { permanents: defauts.slice(), list: [] };
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function esc(s) { return s.replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+function render() {
+  var chips = document.getElementById('chips');
+  chips.innerHTML = '';
+  state.permanents.forEach(function (p, i) {
+    var d = document.createElement('span');
+    d.className = 'chip';
+    d.innerHTML = esc(p) + ' <button class="plus" title="Ajouter à la liste">+</button><button class="x" title="Retirer des permanents">✕</button>';
+    d.querySelector('.plus').onclick = function () { addToList(p); };
+    d.querySelector('.x').onclick = function () { state.permanents.splice(i, 1); save(); render(); };
+    chips.appendChild(d);
+  });
+
+  var list = document.getElementById('list');
+  list.innerHTML = '';
+  var sorted = state.list.map(function (it, i) { return { it: it, i: i }; })
+    .sort(function (a, b) { return (a.it.done ? 1 : 0) - (b.it.done ? 1 : 0); });
+  sorted.forEach(function (o) {
+    var it = o.it, i = o.i;
+    var row = document.createElement('div');
+    row.className = 'row' + (it.done ? ' done' : '');
+    row.innerHTML =
+      '<button class="check">' + (it.done ? '✓' : '') + '</button>' +
+      '<span class="name">' + esc(it.name) + '</span>' +
+      '<span class="qty"><button class="qm">−</button><span>' + it.qty + '</span><button class="qp">+</button></span>' +
+      '<button class="del">✕</button>';
+    row.querySelector('.check').onclick = function () { it.done = !it.done; save(); render(); };
+    row.querySelector('.qm').onclick = function () { if (it.qty > 1) { it.qty--; } else { state.list.splice(i, 1); } save(); render(); };
+    row.querySelector('.qp').onclick = function () { it.qty++; save(); render(); };
+    row.querySelector('.del').onclick = function () { state.list.splice(i, 1); save(); render(); };
+    list.appendChild(row);
+  });
+
+  var total = state.list.reduce(function (n, it) { return n + it.qty; }, 0);
+  var restants = state.list.filter(function (it) { return !it.done; }).reduce(function (n, it) { return n + it.qty; }, 0);
+  document.getElementById('counter').textContent =
+    total === 0 ? 'Aucun article' : restants + ' à acheter · ' + total + ' article' + (total > 1 ? 's' : '') + ' au total';
+  document.getElementById('emptyMsg').style.display = state.list.length ? 'none' : 'block';
+}
+
+function addToList(name) {
+  name = (name || '').trim();
+  if (!name) return;
+  for (var i = 0; i < state.list.length; i++) {
+    if (state.list[i].name.toLowerCase() === name.toLowerCase() && !state.list[i].done) { state.list[i].qty++; save(); render(); return; }
+  }
+  state.list.push({ name: name, qty: 1, done: false });
+  save(); render();
+}
+
+document.getElementById('addBtn').onclick = function () {
+  var inp = document.getElementById('newItem');
+  addToList(inp.value); inp.value = ''; inp.focus();
+};
+document.getElementById('newItem').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('addBtn').click(); });
+document.getElementById('addPermBtn').onclick = function () {
+  var inp = document.getElementById('newPerm');
+  var v = inp.value.trim();
+  if (v && !state.permanents.some(function (p) { return p.toLowerCase() === v.toLowerCase(); })) { state.permanents.push(v); save(); render(); }
+  inp.value = '';
+};
+document.getElementById('newPerm').addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('addPermBtn').click(); });
+document.getElementById('clearDone').onclick = function () {
+  state.list = state.list.filter(function (it) { return !it.done; });
+  save(); render();
+};
+
+render();
+</script>
+</body>
+</html>
