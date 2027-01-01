@@ -142,7 +142,7 @@
   <section class="panel">
     <h2>3 · Exchange &amp; publish</h2>
     <p style="line-height:1.65">Once your account is connected, this is where you compose your post: choose your video, write your caption, pick who can view it — the privacy level is always chosen by you, for every post; the Studio never preselects it — and set the interactions you allow.</p>
-    <div class="declaration"><strong>Where this step stands today:</strong> the Studio's token-exchange server — the component that swaps the authorization code for a connection, securely and server-side — is being deployed in the next step of this demo's rollout. Until it is live, this page stops at the authorization code: the publishing controls below are disabled, and nothing can be published from here yet. When the server is online, this same page completes the flow: exchange, account confirmation, then publish directly or send to your TikTok inbox as a draft.</div>
+    <div class="declaration"><strong>Where this step stands today:</strong> the Studio's token-exchange server is live, and this flow has been tested end to end in TikTok's sandbox: connection, secure code exchange, account confirmation, and draft delivery to the TikTok inbox all work. Direct publishing from this page activates with the production release, after TikTok's review of the app. Until then, the publishing controls below remain disabled on this public demo page — publishing runs through the Studio's secure backend, never from the page itself.</div>
 
     <label class="flabel" for="videoFile">Video</label>
     <input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime" disabled>
@@ -168,15 +168,15 @@
 
     <div class="declaration">By posting, you agree to TikTok's <strong>Music Usage Confirmation</strong>.</div>
 
-    <button class="btn" id="publishBtn" type="button" disabled>Publish to TikTok — available once the exchange server is live</button>
-    <button class="btn ghost" id="draftBtn" type="button" disabled>Send to TikTok inbox (draft) — available once the exchange server is live</button>
+    <button class="btn" id="publishBtn" type="button" disabled>Publish to TikTok — activates with the production release</button>
+    <button class="btn ghost" id="draftBtn" type="button" disabled>Send to TikTok inbox (draft) — activates with the production release</button>
   </section>
 
   <!-- STEP 4 -->
   <section class="panel">
     <h2>4 · Status</h2>
     <div class="status-zone" id="statusZone">
-      <div class="status-line"><span class="wait">Waiting — connect your TikTok account in step 1. Once the exchange server is live, your post's status will appear here, from upload to published.</span></div>
+      <div class="status-line"><span class="wait">Waiting — connect your TikTok account in step 1. Your post's status will appear here, from upload to published.</span></div>
     </div>
     <p class="note">Virage Studio connects to TikTok exclusively through TikTok's official Login Kit and Content Posting API. Questions? Write to us at <a href="mailto:viragedigitalqc@outlook.com">viragedigitalqc@outlook.com</a>. See our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.</p>
   </section>
@@ -246,7 +246,7 @@
     codeBox.style.display='block';
     markDone(2);
     setPill(3,'active');
-    setStatus('<div class="status-line"><span class="ok">✓ Authorization code received — ready for exchange.</span> Publishing status will appear here once the Studio\'s exchange server is live.</div>');
+    setStatus('<div class="status-line"><span class="ok">✓ Authorization code received — ready for exchange.</span> The Studio\'s exchange server is live — publishing status will appear here.</div>');
     var copyBtn=document.getElementById('copyBtn');
     copyBtn.addEventListener('click',function(){
       function done(){copyBtn.textContent='Copied ✓';setTimeout(function(){copyBtn.textContent='Copy the full code';},2000);}
